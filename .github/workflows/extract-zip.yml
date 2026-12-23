@@ -1,0 +1,56 @@
+name: Ekstrak ZIP otomatis
+
+# Upload file .zip ke folder utama repo -> isinya diekstrak ke repo, zip dihapus.
+# Commit dibuat atas nama akun GitHub kamu sendiri (bukan bot), jadi Vercel tidak memblokir.
+on:
+  push:
+    branches: [main, master]
+    paths: ['*.zip']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extract-zip
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ekstrak zip dan commit
+        env:
+          GIT_NAME: ${{ github.actor }}
+          GIT_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "Tidak ada file zip, selesai."; exit 0; fi
+
+          for z in "${zips[@]}"; do
+            echo "Mengekstrak $z"
+            tmp="$(mktemp -d)"
+            unzip -q -o "$z" -d "$tmp"
+            rm -rf "$tmp/__MACOSX"
+            # kalau isi zip dibungkus satu folder, pakai isi folder itu
+            root="$tmp"
+            entries=("$tmp"/* "$tmp"/.[!.]*)
+            if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then root="${entries[0]}"; fi
+            cp -a "$root"/. .
+            git rm -q -f -- "$z"
+            rm -rf "$tmp"
+          done
+
+          git config user.name "$GIT_NAME"
+          git config user.email "$GIT_EMAIL"
+          git add -A
+          if git diff --cached --quiet; then echo "Tidak ada perubahan."; exit 0; fi
+          GIT_AUTHOR_NAME="$GIT_NAME" GIT_AUTHOR_EMAIL="$GIT_EMAIL" \
+          GIT_COMMITTER_NAME="$GIT_NAME" GIT_COMMITTER_EMAIL="$GIT_EMAIL" \
+          git commit -q -m "Deploy: ekstrak ${zips[*]}"
+          git push origin "HEAD:$BRANCH"
+          
