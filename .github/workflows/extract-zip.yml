@@ -53,4 +53,3 @@ jobs:
           GIT_COMMITTER_NAME="$GIT_NAME" GIT_COMMITTER_EMAIL="$GIT_EMAIL" \
           git commit -q -m "Deploy: ekstrak ${zips[*]}"
           git push origin "HEAD:$BRANCH"
-          
