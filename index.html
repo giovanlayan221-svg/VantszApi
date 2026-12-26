@@ -549,6 +549,7 @@ header .logo i{display:none}
 .bc2{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.08)}.bc2>i.lg{align-self:flex-start}
 .bi{display:flex;flex-direction:column;gap:3px;min-width:0}.bi b{font-size:14.5px;word-break:break-word}.bi small{color:#5d5f66;font-size:12px}.bi code{font-size:11.5px;color:#444;word-break:break-all;background:rgba(0,0,0,.05);padding:7px 9px;border-radius:9px;max-height:64px;overflow:hidden}
 .ba{display:flex;flex-direction:column;gap:8px}.ba .cta{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:46px}
+.tkpn details.alt{margin-top:6px;border-top:1px solid rgba(0,0,0,.08);padding-top:10px}.tkpn details.alt summary{font-weight:700;font-size:13px;cursor:pointer;color:#111}.tkpn details.alt>*{margin-top:8px}
 </style>
 </head>
 <body>
@@ -587,6 +588,7 @@ header .logo i{display:none}
 </section>
 
 <section id="v-tools" hidden>
+<a class="bk" href="#toolkit" style="display:inline-flex;margin:0 0 10px"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Semua tools</a>
 <div class="ph-t"><span class="eyebrow">Tools</span><h1>Tools gratis</h1><p>Berjalan di browser kamu. Tidak ada file yang dikirim ke server.</p></div>
 <div class="tl">
 <div class="box"><h2>QR Code</h2><label>Teks atau link<textarea id="qrT" rows="3" maxlength="213" placeholder="https://contoh.com"></textarea></label>
@@ -1316,7 +1318,7 @@ $('cf').addEventListener('input',function(e){
   }
 });
 async function vidRun(auto){
-  var out=$('cout'),keep=curI,b=$('cvid'),made=0;
+  var out=$('cout'),keep=curI,b=$('cvid'),made=0,hadaf=0;
   if(!b.dataset.ok){if(auto)return;var nm=[];T.forEach(function(t){if(t.f.some(function(f){return f.t=='tx'})&&nm.indexOf(t.name)<0)nm.push(t.name)});out.innerHTML='<p>Template ini belum mendukung video. Video tersedia untuk: '+nm.join(', ')+'. Pilih salah satunya di langkah 1.</p>';$('eout').scrollIntoView({block:'nearest'});return}
   b.disabled=true;if(!auto)out.innerHTML='';
   try{
@@ -1324,13 +1326,14 @@ async function vidRun(auto){
       b.textContent='Merekam '+(n+1)+'/'+SEL.length+'...';
       await load(SEL[n]);
       var af=cur.f.filter(function(x){return x.t=='tx'&&!x.fd&&vals[x.k]})[0];
-      if(!af)continue;
+      if(!af){var any=cur.f.some(function(x){return x.t=='tx'&&!x.fd});if(any)hadaf=1;continue}
+      hadaf=1;
       var r=await makeVideo(af),u=URL.createObjectURL(r.blob),box=document.createElement('div');box.className='res';
       box.innerHTML='<b>'+(SEL.length>1?(n+1)+'. ':'')+cur.name+'</b><video controls playsinline loop src="'+u+'"></video>';
       out.appendChild(box);made++;
       (function(box,r,n){addDL(box,function(){return Promise.resolve(r.blob)},'vantszapi-'+(n+1)+'.'+r.ext)})(box,r,n);
     }
-    if(!made&&!auto)out.innerHTML='<p>Isi teksnya dulu, lalu tekan Buat video.</p>';
+    if(!made&&!auto)out.innerHTML=hadaf?'<p>Isi teksnya dulu, lalu tekan Buat video.</p>':'<p>Template ini kartu teks diam dan tidak bisa dijadikan video. Pilih template video (misalnya Teks video hitam atau Saatnya kita tampil), atau pakai BRAT Foto.</p>';
   }catch(e){vidFail(out,auto,'<p>'+(e&&e.message=='nosupport'?'Browser ini tidak bisa merekam video dari halaman. Coba Chrome versi terbaru.':'Gagal membuat video: '+((e&&e.message)||'tidak diketahui'))+'</p>')}
   b.disabled=false;b.textContent='Buat video';
   if(!auto){await activate(keep);$('eout').scrollIntoView({block:'nearest'})}
@@ -1347,7 +1350,7 @@ $('cmk').addEventListener('click',async function(){
     out.appendChild(box);
     (function(box,blob,n){addDL(box,function(){return Promise.resolve(blob)},'vantszapi-'+(n+1)+'.png')})(box,blob,n);
   }
-  try{if($('cvid').dataset.ok&&location.hash!='#k6-f')await vidRun(true)}catch(x){}
+  try{if(location.hash=='#k6-v')await vidRun(false);else if($('cvid').dataset.ok&&location.hash!='#k6-f')await vidRun(true)}catch(x){}
   gb.disabled=false;gb.textContent=location.hash=='#k6-v'?'Buat video':'Generated';
   await activate(keep);$('eout').scrollIntoView({block:'nearest'});
 });
@@ -1939,7 +1942,8 @@ addEventListener('hashchange',act);act();
 
 var cur='0123456789';function find(){var V=window.VZ,k=q.value.trim().toLowerCase(),c=0,n=0;if(!V)return;
  d.querySelectorAll('.cats .cat[href^="#k"]').forEach(function(el){var i=+el.getAttribute('href').slice(2),list=V.T.filter(function(t){return t.g==i});
-  var ok=!k||(V.G[i]+' '+list.map(function(t){return t.name||''}).join(' ')).toLowerCase().indexOf(k)>-1;ok=ok&&cur.indexOf(String(i))>-1;el.hidden=!ok;if(ok){c++;n+=list.length}});
+  var ok=!k||(V.G[i]+' '+list.map(function(t){return t.name||''}).join(' ')).toLowerCase().indexOf(k)>-1;ok=ok&&(i>=10?cur.length>=10:cur.indexOf(String(i))>-1);el.hidden=!ok;if(ok){c++;n+=list.length}});
+ d.querySelectorAll('.cats .cat:not([href^="#k"])').forEach(function(el){var ok=(!k||el.textContent.toLowerCase().indexOf(k)>-1)&&cur.length>=10;el.hidden=!ok;if(ok){c++;n+=+((/\d+/.exec((el.querySelector('.n')||{}).textContent||'')||[0])[0])}});
  d.getElementById('qn').textContent=c?c+' kategori · '+n+' template':'Tidak ada yang cocok.'}
 q.oninput=find;d.querySelectorAll('.tabs button').forEach(function(t){t.onclick=function(){cur=t.dataset.f;d.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x==t)});find()}});addEventListener('load',find);setTimeout(find,1500)})();
 </script>
@@ -3476,6 +3480,7 @@ var TOOLS=[
    else bl=wav([buf.getChannelData(0)].concat(buf.numberOfChannels>1?[buf.getChannelData(1)]:[]),buf.sampleRate);
    var n=base(f.name)+'.'+fm,u=URL.createObjectURL(bl);q(r,'.out').innerHTML='<audio controls src="'+u+'"></audio>';var a=document.createElement('button');a.className='cta';a.textContent='Unduh '+n+' ('+sz(bl.size)+')';a.onclick=function(){sv(bl,n)};q(r,'.out').appendChild(a);msg(r,fb?'Selesai sebagai WAV, karena pustaka MP3 butuh internet':'Selesai')}
   catch(e){msg(r,e.message,1)}busy(b,0,'Ekstrak audio')}}},
+{id:'alm',g:'Media',n:'Gambar ke Alight Motion',d:'Pisahkan teks dan gambar jadi layer',m:'XML',go:'tools'},
 {id:'i2p',g:'Media',n:'Gambar ke PDF',d:'Gabung banyak gambar jadi PDF',m:'PDF',html:function(){return'<label>Gambar (boleh banyak)'+FILE+'accept="image/*" multiple></label><label>Ukuran halaman<select class="f">'+opts([['a4','A4 (gambar dipas di tengah)'],['img','Sesuai ukuran gambar']])+'</select></label><button class="cta go">Buat PDF</button><p class="tm"></p><div class="out"></div>'},
  init:function(r){var b=q(r,'.go');b.onclick=async function(){var fs=[].slice.call(q(r,'input').files);if(!fs.length)return msg(r,'Pilih gambar dulu',1);busy(b,1,'Memproses…');q(r,'.out').innerHTML='';
   try{var pg=[];for(var i=0;i<fs.length;i++){msg(r,'Gambar '+(i+1)+' dari '+fs.length+'…');var im=await loadImg(fs[i]),s=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);var bl=await cblob(c,'image/jpeg',.9);pg.push({b:new Uint8Array(await bl.arrayBuffer()),w:c.width,h:c.height})}
@@ -3525,11 +3530,26 @@ var TOOLS=[
     var im=await shotLoad(src,p=='wp');o.appendChild(im);msg(r,'Selesai');
     var a=document.createElement('button');a.className='cta';a.textContent='Unduh gambar';a.onclick=function(){fetch(src).then(function(x){return x.blob()}).then(function(bl){sv(bl,'screenshot.'+(/png/.test(bl.type)?'png':'jpg'))}).catch(function(){window.open(src,'_blank','noopener')})};o.appendChild(a);
    }catch(e){msg(r,e.message,1)}busy(b,0,'Ambil screenshot')}}},
-{id:'rec',g:'Web',n:'Rekam Website',d:'Rekam tab menjadi video',m:'REC',html:function(){return'<p class="note">Buka website yang mau direkam di tab lain, tekan mulai, lalu pilih tab itu. Perekaman layar hanya didukung browser desktop (Chrome, Edge, Firefox). Browser HP umumnya belum mendukung.</p><button class="cta go">Mulai rekam</button><p class="tm"></p><div class="out"></div>'},
- init:function(r){var b=q(r,'.go'),rc=null;if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){b.disabled=true;msg(r,'Browser ini tidak mendukung rekam layar',1);return}
-  b.onclick=async function(){if(rc){rc.stop();return}try{var st;try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}catch(e1){if(e1&&e1.name=='NotAllowedError')throw e1;st=await navigator.mediaDevices.getDisplayMedia({video:true})}var ch=[],mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0];rc=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);rc.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
-    rc.onstop=function(){st.getTracks().forEach(function(t){t.stop()});rc=null;b.textContent='Mulai rekam';var vt=(mt||'video/webm').split(';')[0],bl=new Blob(ch,{type:vt}),u=URL.createObjectURL(bl);q(r,'.out').innerHTML='<video controls playsinline src="'+u+'"></video>';var a=document.createElement('button');a.className='cta';a.textContent='Unduh video ('+sz(bl.size)+')';a.onclick=function(){sv(bl,'rekaman.'+(/mp4/.test(vt)?'mp4':'webm'))};q(r,'.out').appendChild(a);msg(r,'Selesai')};
-    st.getVideoTracks()[0].onended=function(){if(rc)rc.stop()};rc.start();b.textContent='Berhenti rekam';msg(r,'Sedang merekam…')}catch(e){rc=null;b.textContent='Mulai rekam';msg(r,e&&e.name=='NotAllowedError'?'Dibatalkan atau izin ditolak':'Gagal merekam: '+(e&&e.message),1)}}}},
+{id:'rec',g:'Web',n:'Rekam Website',d:'Rekam halaman web jadi video',m:'REC',html:function(){return'<label>Alamat website<input class="u" type="url" inputmode="url" placeholder="https://contoh.com"></label><div class="two"><label>Tampilan<select class="dv">'+opts([['mobile','HP'],['desktop','Desktop']])+'</select></label><label>Durasi<select class="sc">'+opts([['8','8 detik'],['15','15 detik'],['25','25 detik']],'15')+'</select></label></div><button class="cta go">Rekam website</button><p class="tm"></p><div class="out"></div><p class="note">Halaman dibuka dan digulir otomatis dari atas ke bawah di server, jadi bisa dari HP. Video tersedia sekitar 20 menit.</p><details class="alt"><summary>Rekam layar tab (khusus browser desktop)</summary><p class="note">Buka website di tab lain, tekan mulai, lalu pilih tab itu.</p><button class="cta ghost go2">Mulai rekam tab</button><p class="tm2 note"></p><div class="out2"></div></details>'},
+ init:function(r){var b=q(r,'.go'),o=q(r,'.out');
+  function wait(ms){return new Promise(function(k){setTimeout(k,ms)})}
+  b.onclick=async function(){var u=q(r,'.u').value.trim();if(!/^https?:\/\/[^\s]+\.[^\s]+/i.test(u))return msg(r,'Masukkan alamat lengkap diawali https://',1);busy(b,1,'Memproses…');o.innerHTML='';
+   try{
+    var st=await fetch('/api/record',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:u,device:q(r,'.dv').value,seconds:+q(r,'.sc').value})}),j=await ajson(st);if(!j.ok)throw new Error(j.error||'Gagal memulai');
+    var id=j.job,t0=Date.now(),res=null;msg(r,'Masuk antrean…');
+    while(Date.now()-t0<150000){await wait(2000);var p=await ajson(await fetch('/api/record?id='+id));if(!p.ok)throw new Error(p.error||'Perekaman gagal');
+     if(p.status=='done'){res=p;break}
+     msg(r,p.status=='queued'?'Antrean ke-'+(p.pos||1)+'…':p.status=='encoding'?'Memproses video…':'Merekam website…')}
+    if(!res)throw new Error('Waktu habis, coba lagi');
+    var v=document.createElement('video');v.controls=true;v.setAttribute('playsinline','');v.src=res.url;o.appendChild(v);
+    var a=document.createElement('button');a.className='cta';a.textContent='Unduh video ('+sz(res.size||0)+')';var host='website';try{host=new URL(u).hostname}catch(e){}
+    a.onclick=function(){a.disabled=true;fetch(res.url).then(function(x){return x.blob()}).then(function(bl){sv(bl,host+'.mp4')}).catch(function(){window.open(res.url,'_blank','noopener')}).then(function(){a.disabled=false})};o.appendChild(a);msg(r,'Selesai')}
+   catch(e){msg(r,e.message,1)}busy(b,0,'Rekam website')};
+  var g2=q(r,'.go2'),rc=null,m2=q(r,'.tm2'),o2=q(r,'.out2');
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){g2.disabled=true;m2.textContent='Browser ini tidak mendukung rekam layar tab.'}
+  g2.onclick=async function(){if(rc){rc.stop();return}try{var st;try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})}catch(e1){if(e1&&e1.name=='NotAllowedError')throw e1;st=await navigator.mediaDevices.getDisplayMedia({video:true})}var ch=[],mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(m){return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)})[0];rc=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);rc.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};
+    rc.onstop=function(){st.getTracks().forEach(function(t){t.stop()});rc=null;g2.textContent='Mulai rekam tab';var vt=(mt||'video/webm').split(';')[0],bl=new Blob(ch,{type:vt}),u=URL.createObjectURL(bl);o2.innerHTML='<video controls playsinline src="'+u+'"></video>';var a=document.createElement('button');a.className='cta';a.textContent='Unduh video ('+sz(bl.size)+')';a.onclick=function(){sv(bl,'rekaman.'+(/mp4/.test(vt)?'mp4':'webm'))};o2.appendChild(a);m2.textContent='Selesai'};
+    st.getVideoTracks()[0].onended=function(){if(rc)rc.stop()};rc.start();g2.textContent='Berhenti rekam';m2.textContent='Sedang merekam…'}catch(e){rc=null;g2.textContent='Mulai rekam tab';m2.textContent=e&&e.name=='NotAllowedError'?'Dibatalkan atau izin ditolak':'Gagal merekam: '+(e&&e.message)}}}},
 {id:'zip',g:'Web',n:'Website ke ZIP',d:'Simpan halaman web + file-nya',m:'ZIP',html:function(){return'<label>Alamat website<input class="u" type="url" inputmode="url" placeholder="https://contoh.com"></label><button class="cta go">Buat ZIP</button><p class="tm"></p><p class="note">Hanya satu halaman beserta CSS, JS, gambar, dan font-nya (maks 80 file, 4 MB per file). Situs yang isinya dibuat lewat JavaScript mungkin tidak lengkap.</p>'},
  init:function(r){var b=q(r,'.go');b.onclick=async function(){var u=q(r,'.u').value.trim();if(!/^https?:\/\//i.test(u))return msg(r,'Masukkan alamat lengkap diawali https://',1);busy(b,1,'Memproses…');
   try{var Z=new (zipLib())(),got={},cnt=0,total=0;
@@ -3583,14 +3603,14 @@ var TOOLS=[
 // ---------- tampilan ----------
 var G=$('tkg'),P=$('tkp'),cur=null;
 ['Media','Web','Info','Lainnya'].forEach(function(g){var h=document.createElement('h3');h.textContent=g;G.appendChild(h);var w=document.createElement('div');w.className='tkw';G.appendChild(w);
- TOOLS.filter(function(t){return t.g==g}).forEach(function(t){var a=document.createElement('button');a.type='button';a.className='tk';a.innerHTML='<i>'+t.m+'</i><b>'+t.n+'</b><small>'+t.d+'</small>';a.onclick=function(){open(t)};w.appendChild(a)})});
+ TOOLS.filter(function(t){return t.g==g}).forEach(function(t){var a=document.createElement('button');a.type='button';a.className='tk';a.innerHTML='<i>'+t.m+'</i><b>'+t.n+'</b><small>'+t.d+'</small>';a.onclick=function(){if(t.go)location.hash=t.go;else open(t)};w.appendChild(a)})});
 function open(t){cur=t;G.hidden=true;P.hidden=false;$('tkt').textContent=t.n;$('tks').textContent=t.d;P.innerHTML='<div class="vz dlbox tkpn">'+t.html()+'</div>';t.init(P.firstChild);scrollTo(0,0)}
 function close(){cur=null;P.hidden=true;P.innerHTML='';G.hidden=false;$('tkt').textContent='Tools';$('tks').textContent='Pilih alat yang mau dipakai.'}
 $('tkb').addEventListener('click',function(e){if(cur){e.preventDefault();close()}});
 addEventListener('hashchange',function(){if(location.hash!='#toolkit'&&cur)close()});
 var c=document.querySelector('.cats'),a=document.createElement('a');a.className='cat';a.href='#toolkit';a.dataset.x='toolkit';
 a.innerHTML='<div class="top"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></i><span class="n">'+TOOLS.length+' ALAT</span></div><b>Tools</b><p>Audio, PDF, QR, kurs, kripto</p>';
-c.appendChild(a);
+if(!c.querySelector('a[href="#toolkit"]'))c.appendChild(a);
 })();
 </script>
 </body>
