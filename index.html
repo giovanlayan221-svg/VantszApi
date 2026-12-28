@@ -2148,7 +2148,7 @@ var c=document.querySelector('.cats');
    .then(function(r){return r.text().then(function(t){try{return JSON.parse(t)}catch(e){throw new Error('NOAPI')}})}).then(function(j){
     if(!j.ok){ob.innerHTML='<p class="ovph">Tidak ada hasil.</p>';return err(j.error||'Gagal')}
     st.textContent='Berhasil';ob.innerHTML='';if(k=='downloader')viewer(ob,j,it);else cards(ob,j,it)})
-   .catch(function(e){ob.innerHTML='<p class="ovph">Tidak ada hasil.</p>';err(e.message=='NOAPI'?'Server belum terpasang. Pastikan folder api/ ikut di-deploy ke Vercel.':'Tidak bisa terhubung ke server. Cek koneksi internet.')})
+   .catch(function(e){ob.innerHTML='<p class="ovph">Tidak ada hasil.</p>';err(e.message=='NOAPI'?'Server belum terpasang. Pastikan folder functions/ ikut di-deploy ke Cloudflare.':'Tidak bisa terhubung ke server. Cek koneksi internet.')})
    .then(function(){btn.disabled=false})}
   btn.onclick=go;inp.onkeydown=function(e){if(e.key=='Enter')go()}}
  B.addEventListener('click',function(e){if(open){e.preventDefault();close()}});
@@ -3425,7 +3425,7 @@ function sz(n){var u=['B','KB','MB','GB'],i=0;while(n>=1024&&i<3){n/=1024;i++}re
 function msg(r,t,e){var m=q(r,'.tm');m.textContent=t;m.className='tm'+(e?' err':'')}
 function busy(b,on,t){b.disabled=on;if(t)b.textContent=t}
 function api(op,body,extra,hd){return fetch('/api/tools?op='+op+(extra||''),{method:'POST',headers:hd||{'content-type':'application/json'},body:body})}
-function ajson(rs){return rs.text().then(function(t){try{return JSON.parse(t)}catch(e){throw new Error('Server belum terpasang. Pastikan folder api/ ikut di-deploy ke Vercel.')}})}
+function ajson(rs){return rs.text().then(function(t){try{return JSON.parse(t)}catch(e){throw new Error('Server belum terpasang. Pastikan folder functions/ ikut di-deploy ke Cloudflare.')}})}
 function jfetch(u,o){return fetch(u,o).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('Gagal memuat pustaka dari internet'))};document.head.appendChild(s)})}
 function copy(btn,txt){try{navigator.clipboard.writeText(txt);var o=btn.textContent;btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1500)}catch(e){btn.textContent='Gagal menyalin'}}
@@ -3727,7 +3727,7 @@ var TOOLS=[
 {id:'zip',g:'Web',n:'Website ke ZIP',d:'Simpan halaman web + file-nya',m:'ZIP',html:function(){return'<label>Alamat website<input class="u" type="url" inputmode="url" placeholder="https://contoh.com"></label><button class="cta go">Buat ZIP</button><p class="tm"></p><p class="note">Hanya satu halaman beserta CSS, JS, gambar, dan font-nya (maks 80 file, 4 MB per file). Situs yang isinya dibuat lewat JavaScript mungkin tidak lengkap.</p>'},
  init:function(r){var b=q(r,'.go');b.onclick=async function(){var u=q(r,'.u').value.trim();if(!/^https?:\/\//i.test(u))return msg(r,'Masukkan alamat lengkap diawali https://',1);busy(b,1,'Memproses…');
   try{var Z=new (zipLib())(),got={},cnt=0,total=0;
-   async function raw(url,ref){var rs=await api('raw',JSON.stringify({url:url,ref:ref||''}));if(!rs.ok)throw new Error('Server belum terpasang. Pastikan folder api/ ikut di-deploy ke Vercel.');var st=+rs.headers.get('x-status')||200;if(st>=400)throw new Error('Website membalas error HTTP '+st);var ct=rs.headers.get('content-type')||'';if(/json/.test(ct)&&!rs.headers.get('x-final-url')){var j=await rs.json();throw new Error(j.error||'Gagal')}return{buf:await rs.arrayBuffer(),type:ct,url:rs.headers.get('x-final-url')||url}}
+   async function raw(url,ref){var rs=await api('raw',JSON.stringify({url:url,ref:ref||''}));if(!rs.ok)throw new Error('Server belum terpasang. Pastikan folder functions/ ikut di-deploy ke Cloudflare.');var st=+rs.headers.get('x-status')||200;if(st>=400)throw new Error('Website membalas error HTTP '+st);var ct=rs.headers.get('content-type')||'';if(/json/.test(ct)&&!rs.headers.get('x-final-url')){var j=await rs.json();throw new Error(j.error||'Gagal')}return{buf:await rs.arrayBuffer(),type:ct,url:rs.headers.get('x-final-url')||url}}
    function nm(url,type){var p;try{p=new URL(url)}catch(e){return null}var f=decodeURIComponent(p.pathname.split('/').pop()||'file').replace(/[^\w.\-]+/g,'_').slice(-60)||'file';if(!/\.\w{2,5}$/.test(f)){var e=/css/.test(type)?'.css':/javascript/.test(type)?'.js':/png/.test(type)?'.png':/jpe?g/.test(type)?'.jpg':/svg/.test(type)?'.svg':/webp/.test(type)?'.webp':/woff2/.test(type)?'.woff2':'.bin';f+=e}
      var d=/css/.test(type)||/\.css$/.test(f)?'css':/javascript/.test(type)||/\.m?js$/.test(f)?'js':/font|woff|ttf|otf/.test(type)||/\.(woff2?|ttf|otf)$/.test(f)?'fonts':'img',k=d+'/'+f,i=1;while(Object.keys(got).some(function(x){return got[x]==k&&x!=url})){k=d+'/'+(i++)+'_'+f}return k}
    async function asset(url,ref){if(got[url])return got[url];if(cnt>=80||total>25*1048576)return null;cnt++;msg(r,'Mengunduh file '+cnt+'…');try{var a=await raw(url,ref),k=nm(a.url,a.type);if(!k)return null;got[url]=k;total+=a.buf.byteLength;
