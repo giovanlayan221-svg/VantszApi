@@ -1,17 +1,9 @@
 // Cloudflare Pages Function: operasi Tools (ambil file mentah, kode pos, audio ke teks).
 // Env: GROQ_API_KEY (opsional), KODEPOS_URL (opsional)
+import { privateHost, assertPublicDns } from '../_shared.js';
 const UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 const MAX = 4 * 1024 * 1024;
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-export function privateHost(h) {
-  h = h.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
-  if (/^(::1|fc|fd|fe80)/.test(h)) return true;
-  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h);
-  if (!m) return false;
-  const p = m.slice(1).map(Number);
-  return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168);
-}
 export function checkUrl(u) {
   let x; try { x = new URL(u); } catch { throw new Error('Link tidak valid'); }
   if (!/^https?:$/.test(x.protocol)) throw new Error('Hanya link http atau https');
@@ -22,7 +14,8 @@ export function checkUrl(u) {
 async function fetchRaw(u, ref) {
   let cur = u;
   for (let i = 0; i < 6; i++) {
-    const x = checkUrl(cur), ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+    const x = checkUrl(cur); await assertPublicDns(x.hostname);
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
     let r;
     try { r = await fetch(x, { redirect: 'manual', signal: ac.signal, headers: { 'user-agent': UA, accept: '*/*', ...(ref ? { referer: ref } : {}) } }); }
     finally { clearTimeout(t); }

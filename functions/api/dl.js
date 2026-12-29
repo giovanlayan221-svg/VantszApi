@@ -1,5 +1,6 @@
 // Cloudflare Pages Function: Bypass dan Downloader sosmed.
 // Env: COBALT_URL, COBALT_KEY (opsional), YT_API_KEY (opsional)
+import { privateHost, assertPublicDns } from '../_shared.js';
 const UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 const SOSMED = ['tiktok.com', 'instagram.com', 'facebook.com', 'fb.watch', 'fb.com', 'youtube.com', 'youtu.be', 'twitter.com', 'x.com',
   'pinterest.com', 'pin.it', 'soundcloud.com', 'reddit.com', 'vimeo.com', 'twitch.tv', 'bilibili.com', 'snapchat.com', 'tumblr.com',
@@ -13,19 +14,12 @@ function limited(ip) {
   return a.length > 20;
 }
 function hostIs(h, list) { h = h.toLowerCase(); return list.some(d => h === d || h.endsWith('.' + d)); }
-function privateHost(h) {
-  h = h.toLowerCase().replace(/^\[|\]$/g, '');
-  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
-  if (/^(::1|fc|fd|fe80)/.test(h)) return true;
-  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(h); if (!m) return false;
-  const p = m.slice(1).map(Number);
-  return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168);
-}
 async function safeUrl(u) {
   let x; try { x = new URL(u); } catch { throw new Error('Link tidak valid'); }
   if (!/^https?:$/.test(x.protocol)) throw new Error('Hanya link http atau https');
   if (x.port && !['80', '443'].includes(x.port)) throw new Error('Port tidak diizinkan');
   if (privateHost(x.hostname)) throw new Error('Alamat tidak diizinkan');
+  await assertPublicDns(x.hostname);
   return x;
 }
 async function get(u, opt = {}) {
